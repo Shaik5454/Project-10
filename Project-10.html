@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GitHub Profile Finder</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(120deg,#232526,#414345);
+    color:white;
+}
+
+.app{
+    width:700px;
+    background:#111;
+    padding:25px;
+    border-radius:15px;
+}
+
+.search{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+input{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+}
+button{
+    padding:10px 15px;
+    background:#00c853;
+    border:none;
+    border-radius:8px;
+    color:white;
+}
+
+.profile{
+    display:flex;
+    gap:20px;
+}
+.profile img{
+    width:120px;
+    border-radius:50%;
+}
+
+.stats{
+    display:flex;
+    gap:15px;
+    margin-top:10px;
+}
+
+.repos{
+    margin-top:20px;
+}
+.repo{
+    background:#222;
+    padding:8px;
+    margin-top:8px;
+    border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>🐙 GitHub Finder</h1>
+    <div class="search">
+        <input id="username" placeholder="Enter GitHub username">
+        <button onclick="getUser()">Search</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function getUser(){
+    const user=document.getElementById("username").value;
+    const res=await fetch(`https://api.github.com/users/${user}`);
+    const data=await res.json();
+
+    if(data.message){
+        document.getElementById("result").innerHTML="User not found";
+        return;
+    }
+
+    const reposRes=await fetch(data.repos_url);
+    const repos=await reposRes.json();
+
+    document.getElementById("result").innerHTML=`
+    <div class="profile">
+        <img src="${data.avatar_url}">
+        <div>
+            <h2>${data.name || data.login}</h2>
+            <p>${data.bio || ""}</p>
+            <div class="stats">
+                <span>Followers: ${data.followers}</span>
+                <span>Following: ${data.following}</span>
+                <span>Repos: ${data.public_repos}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="repos">
+        <h3>Latest Repositories</h3>
+        ${repos.slice(0,5).map(r=>`
+            <div class="repo">
+                <a href="${r.html_url}" target="_blank">${r.name}</a>
+            </div>
+        `).join("")}
+    </div>`;
+}
+</script>
+
+</body>
+</html>
